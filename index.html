@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator AI — Công cụ sáng tạo nội dung YouTube tối giản</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAFAFA;
+      color: #18181B;
+    }
+    .tab-active {
+      background-color: #FFFFFF;
+      color: #111827;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .tab-inactive {
+      color: #6B7280;
+    }
+    .tab-inactive:hover {
+      color: #111827;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5E7EB;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-zinc-900 selection:text-white">
+
+  <!-- Header & Auto-save API Key -->
+  <header class="bg-white border-b border-zinc-200/80 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-sm tracking-tight">
+          CA
+        </div>
+        <div>
+          <h1 class="text-base font-semibold tracking-tight text-zinc-900 leading-none">Creator AI</h1>
+          <p class="text-[11px] text-zinc-500 mt-0.5">Viral Radar • Ý tưởng • SEO</p>
+        </div>
+      </div>
+
+      <!-- Auto-save YouTube API Key Bar -->
+      <div class="flex items-center gap-2 bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1.5 w-full max-w-xs sm:max-w-sm">
+        <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+        </svg>
+        <input
+          id="ytApiKeyInput"
+          type="password"
+          placeholder="Dán YouTube API Key (tự động lưu)..."
+          class="bg-transparent text-xs text-zinc-800 placeholder-zinc-400 focus:outline-none w-full"
+          autocomplete="off"
+        />
+        <button
+          id="toggleKeyVisibility"
+          type="button"
+          title="Hiện/Ẩn Key"
+          class="text-zinc-400 hover:text-zinc-700 p-0.5 transition"
+        >
+          <svg id="eyeIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+        </button>
+        <span id="saveBadge" class="hidden text-[10px] font-medium text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">
+          Đã lưu
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Navigation Tabs -->
+    <div class="flex justify-center mb-8">
+      <nav class="inline-flex p-1 bg-zinc-200/70 rounded-xl border border-zinc-200/50">
+        <button
+          onclick="switchTab('radar')"
+          id="tab-btn-radar"
+          class="tab-active px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-2"
+        >
+          <span>1. Viral Radar</span>
+        </button>
+        <button
+          onclick="switchTab('ideas')"
+          id="tab-btn-ideas"
+          class="tab-inactive px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-2"
+        >
+          <span>2. Tạo Ý Tưởng (2)</span>
+        </button>
+        <button
+          onclick="switchTab('seo')"
+          id="tab-btn-seo"
+          class="tab-inactive px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-2"
+        >
+          <span>3. Tiêu Đề & SEO (2)</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== TAB 1: VIRAL RADAR ==================== -->
+    <section id="panel-radar" class="space-y-6">
+      <div class="bg-white border border-zinc-200/90 rounded-2xl p-5 shadow-xs">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="flex-1">
+            <label class="block text-xs font-medium text-zinc-500 mb-1.5">Từ khóa ngách / Chủ đề cần quét</label>
+            <input
+              id="radarQuery"
+              type="text"
+              value="AI productivity tools"
+              placeholder="Ví dụ: may đo áo dài, làm mộc, AI productivity..."
+              class="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none transition"
+            />
+          </div>
+          <div class="sm:w-44">
+            <label class="block text-xs font-medium text-zinc-500 mb-1.5">Thời gian đăng</label>
+            <select
+              id="radarDays"
+              class="w-full px-3 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none transition"
+            >
+              <option value="7">7 ngày qua</option>
+              <option value="30" selected>30 ngày qua</option>
+              <option value="90">90 ngày qua</option>
+            </select>
+          </div>
+          <div class="sm:self-end">
+            <button
+              onclick="scanViralVideos()"
+              id="btnScan"
+              class="w-full sm:w-auto px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span>Quét xu hướng</span>
+            </button>
+          </div>
+        </div>
+        <div id="radarStatus" class="mt-3 text-xs text-zinc-500 flex items-center justify-between">
+          <span>Chưa nhập API Key: Đang hiển thị dữ liệu mẫu để dùng thử.</span>
+        </div>
+      </div>
+
+      <!-- Radar Results Grid -->
+      <div id="radarResults" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 2: AI IDEA GENERATOR (2 IDEAS) ==================== -->
+    <section id="panel-ideas" class="hidden space-y-6">
+      <div class="bg-white border border-zinc-200/90 rounded-2xl p-5 shadow-xs">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="flex-1">
+            <label class="block text-xs font-medium text-zinc-500 mb-1.5">Ngách nội dung hoặc Tiêu đề video tham khảo</label>
+            <input
+              id="ideaTopicInput"
+              type="text"
+              placeholder="Nhập chủ đề hoặc chọn từ video nổi bật ở Tab 1..."
+              class="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none transition"
+            />
+          </div>
+          <div class="sm:self-end">
+            <button
+              onclick="generateTwoIdeas()"
+              class="w-full sm:w-auto px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>Tạo 2 ý tưởng</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Generated Ideas Output -->
+      <div id="ideasOutput" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Saved Favorites -->
+      <div class="pt-4 border-t border-zinc-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Ý tưởng đã lưu (<span id="savedCount">0</span>)</h3>
+          <button onclick="clearSavedIdeas()" class="text-xs text-zinc-400 hover:text-red-600 transition">Xóa tất cả</button>
+        </div>
+        <div id="savedIdeasList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: AI TITLE & SEO (2 TITLES) ==================== -->
+    <section id="panel-seo" class="hidden space-y-6">
+      <div class="bg-white border border-zinc-200/90 rounded-2xl p-5 shadow-xs">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="flex-1">
+            <label class="block text-xs font-medium text-zinc-500 mb-1.5">Ý tưởng / Nội dung chính của video</label>
+            <input
+              id="seoTopicInput"
+              type="text"
+              placeholder="Nhập ý tưởng video của bạn..."
+              class="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none transition"
+            />
+          </div>
+          <div class="sm:self-end">
+            <button
+              onclick="generateSeoPackage()"
+              class="w-full sm:w-auto px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+              </svg>
+              <span>Tạo 2 Tiêu đề & SEO</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEO Result Container -->
+      <div id="seoOutput" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY_API = 'creator_ai_yt_api_key_v1';
+    const STORAGE_KEY_SAVED = 'creator_ai_saved_ideas_v1';
+
+    const ytApiKeyInput = document.getElementById('ytApiKeyInput');
+    const saveBadge = document.getElementById('saveBadge');
+    const toggleKeyVisibility = document.getElementById('toggleKeyVisibility');
+
+    // Load saved API Key immediately on startup
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedKey = localStorage.getItem(STORAGE_KEY_API);
+      if (savedKey) {
+        ytApiKeyInput.value = savedKey;
+        showSavedIndicator();
+      }
+      renderMockRadar();
+      renderSavedIdeas();
+    });
+
+    // Auto-save API Key on every input change
+    ytApiKeyInput.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        localStorage.setItem(STORAGE_KEY_API, val);
+        showSavedIndicator();
+      } else {
+        localStorage.removeItem(STORAGE_KEY_API);
+        saveBadge.classList.add('hidden');
+      }
+    });
+
+    function showSavedIndicator() {
+      saveBadge.classList.remove('hidden');
+      clearTimeout(window._badgeTimer);
+      window._badgeTimer = setTimeout(() => {
+        saveBadge.textContent = 'Đã lưu';
+      }, 1500);
+    }
+
+    toggleKeyVisibility.addEventListener('click', () => {
+      ytApiKeyInput.type = ytApiKeyInput.type === 'password' ? 'text' : 'password';
+    });
+
+    // ==================== TAB NAVIGATION ====================
+    function switchTab(tabName) {
+      ['radar', 'ideas', 'seo'].forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.classList.add('tab-active');
+          btn.classList.remove('tab-inactive');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('tab-active');
+          btn.classList.add('tab-inactive');
+        }
+      });
+    }
+
+    // ==================== TAB 1: VIRAL RADAR ====================
+    const mockVideos = [
+      {
+        id: 'mock1',
+        title: '7 Công Cụ AI Miễn Phí Giúp Tiết Kiệm 10 Giờ Làm Việc Mỗi Tuần',
+        channel: 'Tech Minimalist',
+        views: 248000,
+        hoursAgo: 72,
+        score: 94,
+        thumb: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'mock2',
+        title: 'Tôi Đã Tự Động Hóa Toàn Bộ Quy Trình Sáng Tạo Nội Dung Như Thế Nào?',
+        channel: 'Creator Lab VN',
+        views: 112500,
+        hoursAgo: 48,
+        score: 89,
+        thumb: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'mock3',
+        title: 'Đừng Dùng ChatGPT Nữa Nếu Bạn Chưa Biết 3 Thiết Lập Này',
+        channel: 'Smart Workflow',
+        views: 395000,
+        hoursAgo: 140,
+        score: 91,
+        thumb: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'mock4',
+        title: 'Góc Làm Việc Tối Giản & Quy Trình Lên Ý Tưởng Trong 15 Phút',
+        channel: 'Studio Tối Giản',
+        views: 64200,
+        hoursAgo: 36,
+        score: 85,
+        thumb: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=600&q=80'
+      }
+    ];
+
+    function renderMockRadar() {
+      renderRadarCards(mockVideos, true);
+    }
+
+    async function scanViralVideos() {
+      const apiKey = ytApiKeyInput.value.trim();
+      const query = document.getElementById('radarQuery').value.trim() || 'AI tools';
+      const days = parseInt(document.getElementById('radarDays').value, 10);
+      const statusEl = document.getElementById('radarStatus');
+      const btn = document.getElementById('btnScan');
+
+      if (!apiKey) {
+        statusEl.innerHTML = `<span class="text-amber-600 font-medium">Chưa có YouTube API Key — Đang hiển thị dữ liệu mẫu cho từ khóa "${escapeHtml(query)}".</span>`;
+        renderRadarCards(mockVideos, true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span>Đang quét...</span>`;
+      statusEl.innerHTML = `<span>Đang kết nối YouTube Data API v3...</span>`;
+
+      try {
+        const publishedAfter = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+        const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&order=viewCount&publishedAfter=${publishedAfter}&maxResults=8&key=${encodeURIComponent(apiKey)}`;
+        
+        const searchRes = await fetch(searchUrl);
+        const searchData = await searchRes.json();
+
+        if (searchData.error) {
+          throw new Error(searchData.error.message || 'Lỗi API Key');
+        }
+
+        const videoIds = (searchData.items || []).map(item => item.id.videoId).filter(Boolean).join(',');
+        if (!videoIds) {
+          statusEl.innerHTML = `<span class="text-zinc-500">Không tìm thấy video nổi bật trong khoảng thời gian này.</span>`;
+          document.getElementById('radarResults').innerHTML = '';
+          return;
+        }
+
+        const statsUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${videoIds}&key=${encodeURIComponent(apiKey)}`;
+        const statsRes = await fetch(statsUrl);
+        const statsData = await statsRes.json();
+
+        const processed = (statsData.items || []).map(v => {
+          const views = parseInt(v.statistics?.viewCount || '0', 10);
+          const publishedAt = new Date(v.snippet.publishedAt).getTime();
+          const hoursAgo = Math.max(1, Math.round((Date.now() - publishedAt) / (1000 * 60 * 60)));
+          const vph = Math.round(views / hoursAgo);
+          // Viral score heuristic (0-99)
+          const score = Math.min(99, Math.max(55, Math.round(50 + Math.log10(vph + 1) * 14)));
+          return {
+            id: v.id,
+            title: v.snippet.title,
+            channel: v.snippet.channelTitle,
+            views,
+            hoursAgo,
+            vph,
+            score,
+            thumb: v.snippet.thumbnails?.high?.url || v.snippet.thumbnails?.medium?.url || ''
+          };
+        }).sort((a, b) => b.score - a.score);
+
+        statusEl.innerHTML = `<span class="text-emerald-600 font-medium">Tìm thấy ${processed.length} video đang tăng trưởng nhanh cho "${escapeHtml(query)}".</span>`;
+        renderRadarCards(processed, false);
+      } catch (err) {
+        statusEl.innerHTML = `<span class="text-red-600">Lỗi: ${escapeHtml(err.message)}. Kiểm tra lại YouTube API Key.</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <span>Quét xu hướng</span>`;
+      }
+    }
+
+    function renderRadarCards(videos, isMock) {
+      const container = document.getElementById('radarResults');
+      container.innerHTML = videos.map(v => {
+        const vph = v.vph || Math.round(v.views / v.hoursAgo);
+        const safeTitle = escapeHtml(v.title);
+        const ytLink = isMock ? '#' : `https://www.youtube.com/watch?v=${v.id}`;
+        return `
+          <div class="bg-white border border-zinc-200/90 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-zinc-300 transition">
+            <div>
+              <div class="relative aspect-video bg-zinc-100 overflow-hidden">
+                <img src="${v.thumb}" alt="" class="w-full h-full object-cover" />
+                <div class="absolute top-2.5 right-2.5 bg-zinc-900/90 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full backdrop-blur-xs">
+                  Viral Score: ${v.score}/100
+                </div>
+              </div>
+              <div class="p-4">
+                <a href="${ytLink}" ${isMock ? '' : 'target="_blank"'} class="text-sm font-semibold text-zinc-900 line-clamp-2 hover:underline leading-snug">
+                  ${safeTitle}
+                </a>
+                <div class="mt-2 flex items-center gap-3 text-xs text-zinc-500">
+                  <span class="font-medium text-zinc-700">${escapeHtml(v.channel)}</span>
+                  <span>•</span>
+                  <span>${formatNumber(v.views)} lượt xem</span>
+                  <span>•</span>
+                  <span class="text-emerald-600 font-medium">+${formatNumber(vph)} view/giờ</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-4 pb-4 pt-1 flex items-center gap-2">
+              <button
+                onclick="sendToIdeas('${safeTitle.replace(/'/g, "\'")}')"
+                class="flex-1 py-2 px-3 bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 text-xs font-medium rounded-lg transition cursor-pointer"
+              >
+                → Tạo 2 ý tưởng mới
+              </button>
+              <button
+                onclick="sendToSeo('${safeTitle.replace(/'/g, "\'")}')"
+                class="py-2 px-3 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-zinc-700 text-xs font-medium rounded-lg transition cursor-pointer"
+              >
+                SEO
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sendToIdeas(title) {
+      document.getElementById('ideaTopicInput').value = title;
+      switchTab('ideas');
+      generateTwoIdeas();
+    }
+
+    function sendToSeo(title) {
+      document.getElementById('seoTopicInput').value = title;
+      switchTab('seo');
+      generateSeoPackage();
+    }
+
+    // ==================== TAB 2: AI IDEA GENERATOR (EXACTLY 2 IDEAS) ====================
+    function generateTwoIdeas() {
+      const rawTopic = document.getElementById('ideaTopicInput').value.trim() || document.getElementById('radarQuery').value.trim() || 'Sáng tạo nội dung tối giản';
+      const cleanTopic = rawTopic.replace(/^\d+\s+/, '');
+
+      const twoIdeas = [
+        {
+          id: Date.now() + '_1',
+          angle: 'Góc nhìn Phản trực giác & Thực chiến',
+          title: `Sự thật đằng sau "${cleanTopic}": Cách làm tối giản giúp tiết kiệm 80% thời gian`,
+          hook: `"Hầu hết mọi người đều làm theo cách cũ và mất hàng giờ đồng hồ, nhưng chỉ cần thay đổi đúng 1 bước này ngay từ đầu..."`,
+          outline: 'Mở đầu nêu sai lầm phổ biến → Demo trực tiếp quy trình 3 bước tinh gọn → So sánh kết quả thực tế trước & sau.'
+        },
+        {
+          id: Date.now() + '_2',
+          angle: 'Thử thách & Case Study 7 Ngày',
+          title: `Tôi đã thử áp dụng "${cleanTopic}" trong 7 ngày — Đây là kết quả thực tế`,
+          hook: `"Không lý thuyết suông. Đây là toàn bộ số liệu và những gì thực sự hiệu quả sau 1 tuần tự tay kiểm chứng..."`,
+          outline: 'Đặt mục tiêu cụ thể → Nhật ký triển khai từng mốc quan trọng → Tổng kết 2 bài học đắt giá nhất cho người mới.'
+        }
+      ];
+
+      const container = document.getElementById('ideasOutput');
+      container.innerHTML = twoIdeas.map((idea, idx) => `
+        <div class="bg-white border border-zinc-200/90 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Ý tưởng #${idx + 1}</span>
+              <span class="text-[11px] font-medium text-zinc-600 bg-zinc-100 px-2.5 py-0.5 rounded-full">${escapeHtml(idea.angle)}</span>
+            </div>
+            <h4 class="text-base font-semibold text-zinc-900 leading-snug">${escapeHtml(idea.title)}</h4>
+            <div class="p-3 bg-zinc-50 rounded-xl border border-zinc-100 text-xs text-zinc-700 leading-relaxed">
+              <span class="font-semibold text-zinc-900">Hook 5s đầu:</span> ${escapeHtml(idea.hook)}
+            </div>
+            <p class="text-xs text-zinc-500 leading-relaxed">
+              <span class="font-medium text-zinc-700">Cấu trúc:</span> ${escapeHtml(idea.outline)}
+            </p>
+          </div>
+          <div class="pt-2 flex items-center gap-2">
+            <button
+              onclick="saveFavoriteIdea('${escapeHtml(idea.title).replace(/'/g, "\'")}', '${escapeHtml(idea.angle).replace(/'/g, "\'")}')"
+              class="py-2 px-3 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-zinc-700 text-xs font-medium rounded-lg transition cursor-pointer"
+            >
+              + Lưu yêu thích
+            </button>
+            <button
+              onclick="sendToSeo('${escapeHtml(idea.title).replace(/'/g, "\'")}')"
+              class="flex-1 py-2 px-3 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium rounded-lg transition cursor-pointer"
+            >
+              Viết 2 Tiêu đề & SEO →
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getSavedIdeas() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_SAVED) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFavoriteIdea(title, angle) {
+      const list = getSavedIdeas();
+      if (!list.some(item => item.title === title)) {
+        list.unshift({ id: Date.now(), title, angle });
+        localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(list));
+        renderSavedIdeas();
+      }
+    }
+
+    function removeSavedIdea(id) {
+      const list = getSavedIdeas().filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(list));
+      renderSavedIdeas();
+    }
+
+    function clearSavedIdeas() {
+      localStorage.removeItem(STORAGE_KEY_SAVED);
+      renderSavedIdeas();
+    }
+
+    function renderSavedIdeas() {
+      const list = getSavedIdeas();
+      document.getElementById('savedCount').textContent = list.length;
+      const container = document.getElementById('savedIdeasList');
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-400 italic">Chưa có ý tưởng nào được lưu.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <div class="bg-white border border-zinc-200/80 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-medium text-zinc-400 uppercase">${escapeHtml(item.angle)}</span>
+            <p class="text-xs font-medium text-zinc-800">${escapeHtml(item.title)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="sendToSeo('${escapeHtml(item.title).replace(/'/g, "\'")}')" class="text-xs text-zinc-600 hover:text-zinc-900 font-medium px-2 py-1 rounded bg-zinc-100">SEO</button>
+            <button onclick="removeSavedIdea(${item.id})" class="text-xs text-zinc-400 hover:text-red-600 px-1.5 py-1">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== TAB 3: AI TITLE & SEO (EXACTLY 2 TITLES) ====================
+    function generateSeoPackage() {
+      const topic = document.getElementById('seoTopicInput').value.trim() || document.getElementById('ideaTopicInput').value.trim() || 'Quy trình sáng tạo nội dung tối giản';
+
+      const twoTitles = [
+        {
+          label: 'Tiêu đề 1 (Tò mò & Tối ưu CTR)',
+          text: `${topic}: Bí Quyết Ít Người Biết Giúp Đạt Hiệu Quả Gấp Đôi`,
+          thumbText: 'LÀM SAI CÁCH?'
+        },
+        {
+          label: 'Tiêu đề 2 (Trực diện & Lợi ích rõ ràng)',
+          text: `Hướng Dẫn ${topic} Từ A-Z Cho Người Mới (Đơn Giản & Dễ Áp Dụng)`,
+          thumbText: 'TỪ A ĐẾN Z'
+        }
+      ];
+
+      const description = `Trong video này, chúng ta sẽ cùng khám phá chi tiết về ${topic} theo hướng tinh gọn, thực tế và dễ áp dụng ngay lập tức.
+
+Nội dung chính trong video:
+00:00 - Vấn đề thường gặp khi bắt đầu
+01:45 - Phương pháp tối ưu từng bước
+05:20 - Lưu ý quan trọng để tránh mất thời gian
+
+Đừng quên Đăng ký kênh để đón xem các video chia sẻ kiến thức hữu ích tiếp theo!`;
+
+      const hashtags = `#${toSlug(topic)} #youtube #sangtaonoidung #toigian`;
+      const keywords = `${topic.toLowerCase()}, hướng dẫn ${topic.toLowerCase()}, kinh nghiệm ${topic.toLowerCase()}, mẹo hay youtube`;
+
+      const container = document.getElementById('seoOutput');
+      container.innerHTML = `
+        <!-- 2 Titles Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${twoTitles.map((t, i) => `
+            <div class="bg-white border border-zinc-200/90 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-zinc-500">${t.label}</span>
+                <button onclick="copyText('${escapeHtml(t.text).replace(/'/g, "\'")}', this)" class="text-xs font-medium text-zinc-700 hover:text-zinc-950 bg-zinc-100 hover:bg-zinc-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                  Copy
+                </button>
+              </div>
+              <p class="text-sm font-semibold text-zinc-900 leading-snug">${escapeHtml(t.text)}</p>
+              <div class="pt-2 border-t border-zinc-100 flex items-center justify-between text-xs">
+                <span class="text-zinc-500">Chữ gợi ý trên Thumbnail:</span>
+                <span class="font-bold tracking-wide text-zinc-900 bg-amber-100/80 px-2 py-0.5 rounded">${t.thumbText}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Description & Tags -->
+        <div class="bg-white border border-zinc-200/90 rounded-2xl p-5 space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-zinc-700">Mô tả video chuẩn SEO</span>
+              <button onclick="copyText(\`${description.replace(/`/g, '\`')}\`, this)" class="text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                Copy mô tả
+              </button>
+            </div>
+            <pre class="whitespace-pre-wrap font-sans text-xs text-zinc-600 bg-zinc-50 border border-zinc-200/70 rounded-xl p-3.5 leading-relaxed">${escapeHtml(description)}</pre>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-semibold text-zinc-700">Hashtags</span>
+                <button onclick="copyText('${hashtags}', this)" class="text-xs text-zinc-500 hover:text-zinc-900">Copy</button>
+              </div>
+              <div class="text-xs text-zinc-700 bg-zinc-50 border border-zinc-200/70 rounded-xl p-3 font-medium">
+                ${escapeHtml(hashtags)}
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-semibold text-zinc-700">Từ khóa (Tags)</span>
+                <button onclick="copyText('${escapeHtml(keywords).replace(/'/g, "\'")}', this)" class="text-xs text-zinc-500 hover:text-zinc-900">Copy</button>
+              </div>
+              <div class="text-xs text-zinc-600 bg-zinc-50 border border-zinc-200/70 rounded-xl p-3">
+                ${escapeHtml(keywords)}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== HELPERS ====================
+    function copyText(text, btnEl) {
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btnEl.textContent;
+        btnEl.textContent = 'Đã chép!';
+        setTimeout(() => { btnEl.textContent = orig; }, 1400);
+      });
+    }
+
+    function formatNumber(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return num.toString();
+    }
+
+    function toSlug(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+        .replace(/[^a-zA-Z0-9]/g, '')
+        .slice(0, 20) || 'creator';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
